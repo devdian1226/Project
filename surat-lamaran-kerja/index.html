@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Surat Lamaran Kerja (Format A4)</title>
+  <meta
+    name="description"
+    content="Alat pembuat surat lamaran kerja otomatis standar kertas A4 (Format Umum & Format Naratif) siap ekspor ke PDF."
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- html2pdf.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+    }
+
+    /* Kertas A4 Paten */
+    .a4-paper {
+      width: 210mm;
+      min-height: 297mm;
+      height: 297mm;
+      background: white;
+      padding: 20mm 25mm;
+      box-sizing: border-box;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      color: #000000;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1),
+        0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Indentation 1cm untuk paragraf */
+    .indent-1cm {
+      text-indent: 1cm;
+    }
+
+    /* Tabel Biodata agar titik dua sejajar sempurna */
+    .biodata-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-left: 1cm;
+      margin-top: 4px;
+      margin-bottom: 8px;
+    }
+
+    .biodata-table td {
+      padding: 1.5px 0;
+      vertical-align: top;
+    }
+
+    .biodata-label {
+      width: 175px;
+    }
+
+    .biodata-colon {
+      width: 15px;
+      text-align: center;
+    }
+
+    .biodata-value {
+      width: auto;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="bg-blue-600 text-white p-2 rounded-lg">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight">
+            Surat Lamaran Kerja
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">
+            Standar Kertas A4 • Format Umum &amp; Naratif
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="btn-download-pdf"
+        type="button"
+        class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-75 text-white font-medium text-sm px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition cursor-pointer"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-4 w-4"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+          />
+        </svg>
+        <span>Simpan PDF (A4)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Tab Switcher -->
+  <div class="lg:hidden bg-white border-b border-slate-200 px-4 py-2 flex gap-2 sticky top-16 z-20">
+    <button
+      id="tab-btn-edit"
+      type="button"
+      class="flex-1 py-2 text-sm font-semibold rounded-md border transition bg-blue-50 text-blue-700 border-blue-200"
+    >
+      ✏️ Isi Data Surat
+    </button>
+    <button
+      id="tab-btn-preview"
+      type="button"
+      class="flex-1 py-2 text-sm font-semibold rounded-md border transition text-slate-600 hover:bg-slate-50 border-transparent"
+    >
+      📄 Pratinjau A4
+    </button>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- PANEL KIRI: FORM EDITOR -->
+      <div id="panel-editor" class="block lg:block lg:col-span-5 space-y-5">
+        <!-- Pilihan Format -->
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <label class="block text-sm font-bold text-slate-800 mb-3">
+            Pilih Format Surat
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input
+                type="radio"
+                name="formatSurat"
+                value="umum"
+                class="peer sr-only"
+                checked
+              />
+              <div class="p-3 rounded-lg border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/50 transition text-center">
+                <div class="font-semibold text-sm text-slate-900">
+                  Format Umum
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">
+                  Dengan daftar biodata
+                </div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input
+                type="radio"
+                name="formatSurat"
+                value="naratif"
+                class="peer sr-only"
+              />
+              <div class="p-3 rounded-lg border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/50 transition text-center">
+                <div class="font-semibold text-sm text-slate-900">
+                  Format Naratif
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">
+                  Paragraf kualifikasi
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 1. Kepala Surat & Tujuan -->
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">
+            1. Tanggal &amp; Tujuan Surat
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label
+                for="inp-tanggal"
+                class="block text-xs font-medium text-slate-600 mb-1"
+              >
+                Kota &amp; Tanggal
+              </label>
+              <input
+                id="inp-tanggal"
+                type="text"
+                placeholder="Bandung, 15 Juni 2025"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              />
+            </div>
+            <div>
+              <label
+                for="inp-perihal"
+                class="block text-xs font-medium text-slate-600 mb-1"
+              >
+                Perihal
+              </label>
+              <input
+                id="inp-perihal"
+                type="text"
+                value="Lamaran Pekerjaan"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              />
+            </div>
+          </div>
+          <div>
+            <label
+              for="inp-kepada"
+              class="block text-xs font-medium text-slate-600 mb-1"
+            >
+              Kepada Yth. (Jabatan / HRD)
+            </label>
+            <input
+              id="inp-kepada"
+              type="text"
+              placeholder="HRD Manager PT Kreasi Digital Nusantara"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+            />
+          </div>
+          <div>
+            <label
+              for="inp-alamat-pt"
+              class="block text-xs font-medium text-slate-600 mb-1"
+            >
+              Alamat Perusahaan
+            </label>
+            <textarea
+              id="inp-alamat-pt"
+              rows="2"
+              placeholder="Jl. Asia Afrika No. 123, Kota Bandung&#10;Jawa Barat"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- 2. Paragraf Pembuka -->
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <h2 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">
+            2. Paragraf Pembuka
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label
+                for="inp-pembuka-sumber"
+                class="block text-xs font-medium text-slate-600 mb-1"
+              >
+                Sumber Lowongan
+              </label>
+              <input
+                id="inp-pembuka-sumber"
+                type="text"
+                placeholder="LinkedIn"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              />
+            </div>
+            <div>
+              <label
+                for="inp-pembuka-tanggal"
+                class="block text-xs font-medium text-slate-600 mb-1"
+              >
+                Tanggal Info Lowongan
+              </label>
+              <input
+                id="inp-pembuka-tanggal"
+                type="text"
+                placeholder="12 Juni 2025"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              />
+            </div>
+            <div>
+              <label
+                for="inp-pembuka-posisi"
+                class="block text-xs font-medium text-slate-600 mb-1"
+              >
+                Posisi yang Dilamar
+              </label>
+              <input
+                id="inp-pembuka-posisi"
+                type="text"
+                placeholder="Staff Marketing Digital"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              />
+            </div>
+            <div>
+              <label
+                for="inp-pembuka-perusahaan"
+                class="block text-xs font-medium text-slate-600 mb-1"
+              >
+                Nama Perusahaan
+              </label>
+              <input
+                id="inp-pembuka-perusahaan"
+                type="text"
+                placeholder="PT Kreasi Digital Nusantara"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              />
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2 leading-relaxed">
+            Kalimat otomatis:
+            <span class="text-slate-700">
+              Berdasarkan informasi lowongan di
+              <strong id="live-pembuka-sumber" class="font-medium text-slate-900">LinkedIn</strong>
+              tanggal
+              <strong id="live-pembuka-tanggal" class="font-medium text-slate-900">12 Juni 2025</strong>,
+              saya bermaksud melamar posisi
+              <strong id="live-pembuka-posisi" class="font-medium text-slate-900">Staff Marketing Digital</strong>
+              di
+              <strong id="live-pembuka-perusahaan" class="font-medium text-slate-900">PT Kreasi Digital Nusantara</strong>.
+            </span>
+          </p>
+        </div>
+
+        <!-- 3A. Badan Surat (Format Umum) -->
+        <div
+          id="section-form-umum"
+          class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3"
+        >
+          <h2 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">
+            3. Data Diri &amp; Kualifikasi (Format Umum)
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label
+                for="inp-umum-nama"
+                class="block text-xs font-medium text-slate-600 mb-1"
+              >
+                Nama Lengkap
+              </label>
+              <input
+                id="inp-umum-nama"
+                type="text"
+                placeholder="Rina Amelia Putri"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+            <div>
+              <label
+                for="inp-umum-ttl"
+                class="block text-xs font-medium text-slate-600 mb-1"
+              >
+                Tempat, Tanggal Lahir
+              </label>
+              <input
+                id="inp-umum-ttl"
+                type="text"
+                placeholder="Bandung, 14 Agustus 2001"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+            <div>
+              <label
+                for="inp-umum-pendidikan"
+                class="block text-xs font-medium text-slate-600 mb-1"
+              >
+                Pendidikan Terakhir
+              </label>
+              <input
+                id="inp-umum-pendidikan"
+                type="text"
+                placeholder="S-1 Ilmu Komunikasi Universitas Padjadjaran"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+            <div>
+              <label
+                for="inp-umum-hp"
+                class="block text-xs font-medium text-slate-600 mb-1"
+              >
+                No. HP / WhatsApp
+              </label>
+              <input
+                id="inp-umum-hp"
+                type="text"
+                placeholder="0812-3456-7890"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+            <div class="sm:col-span-2">
+              <label
+                for="inp-umum-email"
+                class="block text-xs font-medium text-slate-600 mb-1"
+              >
+                Email
+              </label>
+              <input
+                id="inp-umum-email"
+                type="text"
+                placeholder="rina.amelia@email.com"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+            <div class="sm:col-span-2">
+              <label
+                for="inp-umum-alamat"
+                class="block text-xs font-medium text-slate-600 mb-1"
+              >
+                Alamat Domisili
+              </label>
+              <input
+                id="inp-umum-alamat"
+                type="text"
+                placeholder="Jl. Dipatiukur No. 45, Coblong, Kota Bandung"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+          </div>
+          <div>
+            <label
+              for="inp-umum-kualifikasi"
+              class="block text-xs font-medium text-slate-600 mb-1"
+            >
+              Kalimat Singkat Kualifikasi / Pengalaman
+            </label>
+            <textarea
+              id="inp-umum-kualifikasi"
+              rows="2"
+              placeholder="Saya memiliki pengalaman 1 tahun sebagai Social Media Specialist serta menguasai Google Analytics dan Meta Ads Manager."
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 outline-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- 3B. Badan Surat (Format Naratif) -->
+        <div
+          id="section-form-naratif"
+          class="hidden bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3"
+        >
+          <h2 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">
+            3. Paragraf Kualifikasi (Format Naratif)
+          </h2>
+          <div>
+            <label
+              for="inp-naratif-kualifikasi"
+              class="block text-xs font-medium text-slate-600 mb-1"
+            >
+              Paragraf Kualifikasi &amp; Pencapaian
+            </label>
+            <textarea
+              id="inp-naratif-kualifikasi"
+              rows="5"
+              placeholder="Saya lulusan S-1 Ilmu Komunikasi Universitas Padjadjaran (IPK 3,72) dengan pengalaman 1 tahun sebagai Social Media Specialist. Saya berhasil meningkatkan engagement rate klien dari 1,2% menjadi 4,8% dalam 6 bulan. Saya menguasai Google Analytics, Meta Ads Manager, dan bersertifikasi HubSpot Content Marketing."
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 outline-none"
+            ></textarea>
+          </div>
+          <div class="pt-1">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input
+                id="chk-show-kontak-bawah"
+                type="checkbox"
+                checked
+                class="rounded text-blue-600 focus:ring-blue-500"
+              />
+              <span class="text-xs font-medium text-slate-700">
+                Tampilkan No. HP &amp; Email di bawah nama tanda tangan
+              </span>
+            </label>
+          </div>
+          <div
+            id="box-naratif-kontak"
+            class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1"
+          >
+            <div>
+              <label
+                for="inp-naratif-hp"
+                class="block text-xs font-medium text-slate-600 mb-1"
+              >
+                No. HP / WhatsApp
+              </label>
+              <input
+                id="inp-naratif-hp"
+                type="text"
+                placeholder="0812-3456-7890"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+            <div>
+              <label
+                for="inp-naratif-email"
+                class="block text-xs font-medium text-slate-600 mb-1"
+              >
+                Email
+              </label>
+              <input
+                id="inp-naratif-email"
+                type="text"
+                placeholder="rina.amelia@email.com"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Lampiran & Penutup -->
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <h2 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">
+            4. Lampiran &amp; Penutup
+          </h2>
+          <div>
+            <label
+              for="inp-lampiran"
+              class="block text-xs font-medium text-slate-600 mb-1"
+            >
+              Daftar Lampiran (Satu item per baris)
+            </label>
+            <textarea
+              id="inp-lampiran"
+              rows="5"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+            >Daftar Riwayat Hidup (Curriculum Vitae)
+Fotokopi KTP
+Fotokopi Ijazah dan Transkrip Nilai
+Fotokopi Surat Keterangan Catatan Kepolisian (SKCK)
+Pas Foto Terbaru Ukuran 4x6 (2 Lembar)</textarea>
+          </div>
+          <div>
+            <label
+              for="inp-penutup"
+              class="block text-xs font-medium text-slate-600 mb-1"
+            >
+              Paragraf Penutup
+            </label>
+            <textarea
+              id="inp-penutup"
+              rows="2"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+            >Besar harapan saya untuk dapat diberikan kesempatan wawancara. Atas perhatian Bapak/Ibu, saya ucapkan terima kasih.</textarea>
+          </div>
+        </div>
+
+        <!-- 5. Tanda Tangan & Nama -->
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">
+            5. Tanda Tangan &amp; Nama Terang
+          </h2>
+          <div>
+            <label
+              for="inp-nama-ttd"
+              class="block text-xs font-medium text-slate-600 mb-1"
+            >
+              Nama Pengirim (Tanda Tangan)
+            </label>
+            <input
+              id="inp-nama-ttd"
+              type="text"
+              placeholder="Rina Amelia Putri"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 outline-none"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">
+              Upload File Tanda Tangan (PNG / JPG Transparan)
+            </label>
+            <div class="flex items-center gap-3">
+              <label class="flex-1 cursor-pointer bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-300 rounded-lg px-3 py-2.5 text-center transition">
+                <span class="text-xs font-medium text-blue-600">
+                  Pilih Gambar Tanda Tangan...
+                </span>
+                <input
+                  id="inp-ttd-file"
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                />
+              </label>
+              <button
+                id="btn-clear-ttd"
+                type="button"
+                class="hidden px-3 py-2.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition"
+              >
+                Hapus
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">
+              Gunakan gambar tanda tangan berlatar putih bersih atau transparan
+              (PNG) agar menyatu dengan kertas.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL KANAN: PRATINJAU KERTAS A4 -->
+      <div id="panel-preview" class="hidden lg:block lg:col-span-7">
+        <div class="bg-slate-200/80 p-3 sm:p-6 rounded-xl border border-slate-300 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-3 px-1">
+            <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">
+              Pratinjau Kertas A4 (210 × 297 mm)
+            </span>
+            <span class="text-xs text-slate-500">1 Halaman Paten</span>
+          </div>
+
+          <!-- Responsive Scaler Container -->
+          <div
+            id="preview-wrapper"
+            class="w-full overflow-hidden flex justify-center"
+          >
+            <div
+              id="preview-scaler"
+              class="origin-top transition-transform duration-150"
+            >
+              <!-- KERTAS A4 -->
+              <div id="a4-document" class="a4-paper">
+                <!-- Tanggal: Kanan Atas -->
+                <div class="text-right mb-6">
+                  <div id="prev-tanggal"></div>
+                </div>
+
+                <!-- Perihal & Lampiran Singkat: Kiri -->
+                <div class="mb-5">
+                  <table>
+                    <tbody>
+                      <tr>
+                        <td style="width: 75px;">Perihal</td>
+                        <td style="width: 15px;">:</td>
+                        <td id="prev-perihal"></td>
+                      </tr>
+                      <tr>
+                        <td>Lampiran</td>
+                        <td>:</td>
+                        <td id="prev-lampiran-count">5 berkas</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Alamat Tujuan: Kiri -->
+                <div class="mb-6">
+                  <div>Kepada Yth.</div>
+                  <div id="prev-kepada" class="font-normal"></div>
+                  <div id="prev-alamat-pt" class="whitespace-pre-line"></div>
+                </div>
+
+                <!-- Salam Pembuka: Kiri -->
+                <div class="mb-3">Dengan hormat,</div>
+
+                <!-- Paragraf Pembuka: Kiri, menjorok 1cm -->
+                <p class="indent-1cm text-justify mb-3">
+                  Berdasarkan informasi lowongan di
+                  <span id="prev-pembuka-sumber"></span>
+                  tanggal
+                  <span id="prev-pembuka-tanggal"></span>,
+                  saya bermaksud melamar posisi
+                  <span id="prev-pembuka-posisi"></span>
+                  di
+                  <span id="prev-pembuka-perusahaan"></span>.
+                </p>
+
+                <!-- BADAN SURAT: FORMAT UMUM -->
+                <div id="prev-body-umum" class="mb-3">
+                  <div class="indent-1cm mb-1">
+                    Adapun data diri saya adalah sebagai berikut:
+                  </div>
+                  <table class="biodata-table">
+                    <tbody>
+                      <tr>
+                        <td class="biodata-label">Nama</td>
+                        <td class="biodata-colon">:</td>
+                        <td id="prev-umum-nama" class="biodata-value"></td>
+                      </tr>
+                      <tr>
+                        <td class="biodata-label">Tempat, Tanggal Lahir</td>
+                        <td class="biodata-colon">:</td>
+                        <td id="prev-umum-ttl" class="biodata-value"></td>
+                      </tr>
+                      <tr>
+                        <td class="biodata-label">Pendidikan Terakhir</td>
+                        <td class="biodata-colon">:</td>
+                        <td id="prev-umum-pendidikan" class="biodata-value"></td>
+                      </tr>
+                      <tr>
+                        <td class="biodata-label">No. HP / WhatsApp</td>
+                        <td class="biodata-colon">:</td>
+                        <td id="prev-umum-hp" class="biodata-value"></td>
+                      </tr>
+                      <tr>
+                        <td class="biodata-label">Email</td>
+                        <td class="biodata-colon">:</td>
+                        <td id="prev-umum-email" class="biodata-value"></td>
+                      </tr>
+                      <tr>
+                        <td class="biodata-label">Alamat</td>
+                        <td class="biodata-colon">:</td>
+                        <td id="prev-umum-alamat" class="biodata-value"></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <p id="prev-umum-kualifikasi" class="indent-1cm text-justify mt-2"></p>
+                </div>
+
+                <!-- BADAN SURAT: FORMAT NARATIF -->
+                <div id="prev-body-naratif" class="hidden mb-3">
+                  <p id="prev-naratif-kualifikasi" class="indent-1cm text-justify"></p>
+                </div>
+
+                <!-- Lampiran: Kiri -->
+                <div class="mb-3">
+                  <div class="indent-1cm mb-1">
+                    Sebagai bahan pertimbangan, bersama ini saya lampirkan:
+                  </div>
+                  <ol id="prev-lampiran-list" class="list-decimal pl-12 space-y-0.5"></ol>
+                </div>
+
+                <!-- Penutup: Kiri -->
+                <p id="prev-penutup" class="indent-1cm text-justify mb-8"></p>
+
+                <!-- Salam Penutup, Tanda Tangan, Nama: Kanan Bawah -->
+                <div class="flex justify-end mt-6">
+                  <div class="text-right">
+                    <div>Hormat saya,</div>
+
+                    <!-- Area Tanda Tangan -->
+                    <div class="h-20 flex items-center justify-end my-1">
+                      <img
+                        id="prev-ttd-img"
+                        src=""
+                        alt="Tanda Tangan"
+                        class="hidden max-h-20 max-w-[180px] object-contain mix-blend-multiply"
+                      />
+                      <div
+                        id="prev-ttd-placeholder"
+                        data-ttd-placeholder="true"
+                        class="text-xs text-slate-300 italic select-none"
+                      >
+                        (tanda tangan)
+                      </div>
+                    </div>
+
+                    <div id="prev-ttd-nama" class="font-normal"></div>
+
+                    <!-- Kontak opsional khusus Naratif -->
+                    <div
+                      id="prev-naratif-kontak"
+                      class="hidden text-[11pt] leading-snug mt-0.5"
+                    >
+                      <div id="prev-naratif-hp"></div>
+                      <div id="prev-naratif-email"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- END KERTAS A4 -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const PLACEHOLDER_COVER_LETTER = {
+        pembukaSumber: 'LinkedIn',
+        pembukaTanggal: '12 Juni 2025',
+        pembukaPosisi: 'Staff Marketing Digital',
+        pembukaPerusahaan: 'PT Kreasi Digital Nusantara',
+      };
+
+      const state = {
+        format: 'umum',
+        mobileTab: 'edit',
+        isExporting: false,
+        tanggal: '',
+        perihal: 'Lamaran Pekerjaan',
+        kepada: '',
+        alamatPt: '',
+        pembukaSumber: '',
+        pembukaTanggal: '',
+        pembukaPosisi: '',
+        pembukaPerusahaan: '',
+        nama: '',
+        ttl: '',
+        pendidikan: '',
+        hp: '',
+        email: '',
+        alamat: '',
+        kualifikasiUmum: '',
+        kualifikasiNaratif: '',
+        showKontakBawah: true,
+        lampiran: document.getElementById('inp-lampiran').value,
+        penutup: document.getElementById('inp-penutup').value,
+        signatureDataUrl: null,
+      };
+
+      const els = {
+        btnDownloadPdf: document.getElementById('btn-download-pdf'),
+        tabBtnEdit: document.getElementById('tab-btn-edit'),
+        tabBtnPreview: document.getElementById('tab-btn-preview'),
+        panelEditor: document.getElementById('panel-editor'),
+        panelPreview: document.getElementById('panel-preview'),
+        formatRadios: document.querySelectorAll('input[name="formatSurat"]'),
+
+        sectionFormUmum: document.getElementById('section-form-umum'),
+        sectionFormNaratif: document.getElementById('section-form-naratif'),
+        boxNaratifKontak: document.getElementById('box-naratif-kontak'),
+        chkShowKontakBawah: document.getElementById('chk-show-kontak-bawah'),
+
+        inpTanggal: document.getElementById('inp-tanggal'),
+        inpPerihal: document.getElementById('inp-perihal'),
+        inpKepada: document.getElementById('inp-kepada'),
+        inpAlamatPt: document.getElementById('inp-alamat-pt'),
+
+        inpPembukaSumber: document.getElementById('inp-pembuka-sumber'),
+        inpPembukaTanggal: document.getElementById('inp-pembuka-tanggal'),
+        inpPembukaPosisi: document.getElementById('inp-pembuka-posisi'),
+        inpPembukaPerusahaan: document.getElementById('inp-pembuka-perusahaan'),
+
+        livePembukaSumber: document.getElementById('live-pembuka-sumber'),
+        livePembukaTanggal: document.getElementById('live-pembuka-tanggal'),
+        livePembukaPosisi: document.getElementById('live-pembuka-posisi'),
+        livePembukaPerusahaan: document.getElementById('live-pembuka-perusahaan'),
+
+        inpUmumNama: document.getElementById('inp-umum-nama'),
+        inpUmumTtl: document.getElementById('inp-umum-ttl'),
+        inpUmumPendidikan: document.getElementById('inp-umum-pendidikan'),
+        inpUmumHp: document.getElementById('inp-umum-hp'),
+        inpUmumEmail: document.getElementById('inp-umum-email'),
+        inpUmumAlamat: document.getElementById('inp-umum-alamat'),
+        inpUmumKualifikasi: document.getElementById('inp-umum-kualifikasi'),
+
+        inpNaratifKualifikasi: document.getElementById('inp-naratif-kualifikasi'),
+        inpNaratifHp: document.getElementById('inp-naratif-hp'),
+        inpNaratifEmail: document.getElementById('inp-naratif-email'),
+
+        inpLampiran: document.getElementById('inp-lampiran'),
+        inpPenutup: document.getElementById('inp-penutup'),
+        inpNamaTtd: document.getElementById('inp-nama-ttd'),
+        inpTtdFile: document.getElementById('inp-ttd-file'),
+        btnClearTtd: document.getElementById('btn-clear-ttd'),
+
+        previewWrapper: document.getElementById('preview-wrapper'),
+        previewScaler: document.getElementById('preview-scaler'),
+        a4Document: document.getElementById('a4-document'),
+
+        prevTanggal: document.getElementById('prev-tanggal'),
+        prevPerihal: document.getElementById('prev-perihal'),
+        prevLampiranCount: document.getElementById('prev-lampiran-count'),
+        prevKepada: document.getElementById('prev-kepada'),
+        prevAlamatPt: document.getElementById('prev-alamat-pt'),
+
+        prevPembukaSumber: document.getElementById('prev-pembuka-sumber'),
+        prevPembukaTanggal: document.getElementById('prev-pembuka-tanggal'),
+        prevPembukaPosisi: document.getElementById('prev-pembuka-posisi'),
+        prevPembukaPerusahaan: document.getElementById('prev-pembuka-perusahaan'),
+
+        prevBodyUmum: document.getElementById('prev-body-umum'),
+        prevBodyNaratif: document.getElementById('prev-body-naratif'),
+
+        prevUmumNama: document.getElementById('prev-umum-nama'),
+        prevUmumTtl: document.getElementById('prev-umum-ttl'),
+        prevUmumPendidikan: document.getElementById('prev-umum-pendidikan'),
+        prevUmumHp: document.getElementById('prev-umum-hp'),
+        prevUmumEmail: document.getElementById('prev-umum-email'),
+        prevUmumAlamat: document.getElementById('prev-umum-alamat'),
+        prevUmumKualifikasi: document.getElementById('prev-umum-kualifikasi'),
+
+        prevNaratifKualifikasi: document.getElementById('prev-naratif-kualifikasi'),
+        prevLampiranList: document.getElementById('prev-lampiran-list'),
+        prevPenutup: document.getElementById('prev-penutup'),
+
+        prevTtdImg: document.getElementById('prev-ttd-img'),
+        prevTtdPlaceholder: document.getElementById('prev-ttd-placeholder'),
+        prevTtdNama: document.getElementById('prev-ttd-nama'),
+        prevNaratifKontak: document.getElementById('prev-naratif-kontak'),
+        prevNaratifHp: document.getElementById('prev-naratif-hp'),
+        prevNaratifEmail: document.getElementById('prev-naratif-email'),
+      };
+
+      function setPreviewValue(container, value, dots) {
+        const dotText = dots || '....................';
+        container.textContent = '';
+        if (value && value.trim() !== '') {
+          const span = document.createElement('span');
+          span.textContent = value;
+          container.appendChild(span);
+        } else {
+          const span = document.createElement('span');
+          span.setAttribute('data-preview-placeholder', 'true');
+          span.className = 'text-slate-300 select-none';
+          span.textContent = dotText;
+          container.appendChild(span);
+        }
+      }
+
+      function parseLampiranItems(text) {
+        return text
+          .split('\n')
+          .filter(function (line) {
+            return line.trim() !== '';
+          })
+          .map(function (item) {
+            return item.replace(/^\d+\.\s*/, '');
+          });
+      }
+
+      function updateScale() {
+        const wrapper = els.previewWrapper;
+        const doc = els.a4Document;
+        if (!wrapper || !doc || wrapper.offsetParent === null) return;
+
+        const availableWidth = wrapper.clientWidth;
+        const a4WidthPx = doc.offsetWidth;
+        const a4HeightPx = doc.offsetHeight;
+
+        if (a4WidthPx === 0) return;
+
+        if (availableWidth < a4WidthPx) {
+          const nextScale = availableWidth / a4WidthPx;
+          els.previewScaler.style.transform = 'scale(' + nextScale + ')';
+          wrapper.style.height = a4HeightPx * nextScale + 'px';
+        } else {
+          els.previewScaler.style.transform = 'scale(1)';
+          wrapper.style.height = a4HeightPx + 'px';
+        }
+      }
+
+      function render() {
+        // Format visibility
+        if (state.format === 'umum') {
+          els.sectionFormUmum.classList.remove('hidden');
+          els.sectionFormNaratif.classList.add('hidden');
+          els.prevBodyUmum.classList.remove('hidden');
+          els.prevBodyNaratif.classList.add('hidden');
+        } else {
+          els.sectionFormUmum.classList.add('hidden');
+          els.sectionFormNaratif.classList.remove('hidden');
+          els.prevBodyUmum.classList.add('hidden');
+          els.prevBodyNaratif.classList.remove('hidden');
+        }
+
+        // Kontak bawah khusus Naratif
+        if (state.showKontakBawah) {
+          els.boxNaratifKontak.classList.remove('hidden');
+        } else {
+          els.boxNaratifKontak.classList.add('hidden');
+        }
+
+        if (state.format === 'naratif' && state.showKontakBawah) {
+          els.prevNaratifKontak.classList.remove('hidden');
+        } else {
+          els.prevNaratifKontak.classList.add('hidden');
+        }
+
+        // Live preview sentence di form pembuka
+        els.livePembukaSumber.textContent =
+          state.pembukaSumber || PLACEHOLDER_COVER_LETTER.pembukaSumber;
+        els.livePembukaTanggal.textContent =
+          state.pembukaTanggal || PLACEHOLDER_COVER_LETTER.pembukaTanggal;
+        els.livePembukaPosisi.textContent =
+          state.pembukaPosisi || PLACEHOLDER_COVER_LETTER.pembukaPosisi;
+        els.livePembukaPerusahaan.textContent =
+          state.pembukaPerusahaan || PLACEHOLDER_COVER_LETTER.pembukaPerusahaan;
+
+        // Sinkronisasi input yang terhubung
+        if (els.inpUmumNama.value !== state.nama) els.inpUmumNama.value = state.nama;
+        if (els.inpNamaTtd.value !== state.nama) els.inpNamaTtd.value = state.nama;
+        if (els.inpUmumHp.value !== state.hp) els.inpUmumHp.value = state.hp;
+        if (els.inpNaratifHp.value !== state.hp) els.inpNaratifHp.value = state.hp;
+        if (els.inpUmumEmail.value !== state.email) els.inpUmumEmail.value = state.email;
+        if (els.inpNaratifEmail.value !== state.email) els.inpNaratifEmail.value = state.email;
+
+        // Render Kertas A4
+        setPreviewValue(els.prevTanggal, state.tanggal);
+        setPreviewValue(els.prevPerihal, state.perihal);
+        setPreviewValue(els.prevKepada, state.kepada, '..............................');
+        setPreviewValue(els.prevAlamatPt, state.alamatPt, '..............................');
+
+        setPreviewValue(els.prevPembukaSumber, state.pembukaSumber, '............');
+        setPreviewValue(els.prevPembukaTanggal, state.pembukaTanggal, '............');
+        setPreviewValue(els.prevPembukaPosisi, state.pembukaPosisi, '..................');
+        setPreviewValue(
+          els.prevPembukaPerusahaan,
+          state.pembukaPerusahaan,
+          '......................'
+        );
+
+        setPreviewValue(els.prevUmumNama, state.nama);
+        setPreviewValue(els.prevUmumTtl, state.ttl);
+        setPreviewValue(els.prevUmumPendidikan, state.pendidikan);
+        setPreviewValue(els.prevUmumHp, state.hp);
+        setPreviewValue(els.prevUmumEmail, state.email);
+        setPreviewValue(els.prevUmumAlamat, state.alamat);
+        setPreviewValue(
+          els.prevUmumKualifikasi,
+          state.kualifikasiUmum,
+          '..........................................................'
+        );
+
+        setPreviewValue(
+          els.prevNaratifKualifikasi,
+          state.kualifikasiNaratif,
+          '....................................................................................................'
+        );
+
+        // Lampiran list + count
+        const lampiranItems = parseLampiranItems(state.lampiran);
+        els.prevLampiranCount.textContent =
+          lampiranItems.length > 0 ? lampiranItems.length + ' berkas' : '-';
+
+        els.prevLampiranList.textContent = '';
+        lampiranItems.forEach(function (item) {
+          const li = document.createElement('li');
+          li.textContent = item;
+          els.prevLampiranList.appendChild(li);
+        });
+
+        setPreviewValue(els.prevPenutup, state.penutup);
+        setPreviewValue(els.prevTtdNama, state.nama);
+        setPreviewValue(els.prevNaratifHp, state.hp);
+        setPreviewValue(els.prevNaratifEmail, state.email);
+
+        // Tanda tangan
+        if (state.signatureDataUrl) {
+          els.prevTtdImg.src = state.signatureDataUrl;
+          els.prevTtdImg.classList.remove('hidden');
+          els.prevTtdPlaceholder.classList.add('hidden');
+          els.btnClearTtd.classList.remove('hidden');
+        } else {
+          els.prevTtdImg.src = '';
+          els.prevTtdImg.classList.add('hidden');
+          els.prevTtdPlaceholder.classList.remove('hidden');
+          els.btnClearTtd.classList.add('hidden');
+        }
+
+        requestAnimationFrame(updateScale);
+      }
+
+      function setMobileTab(tab) {
+        state.mobileTab = tab;
+        const activeClasses = ['bg-blue-50', 'text-blue-700', 'border-blue-200'];
+        const inactiveClasses = ['text-slate-600', 'hover:bg-slate-50', 'border-transparent'];
+
+        if (tab === 'edit') {
+          els.panelEditor.classList.remove('hidden');
+          els.panelEditor.classList.add('block');
+          els.panelPreview.classList.add('hidden');
+          els.panelPreview.classList.remove('block');
+
+          els.tabBtnEdit.classList.add(...activeClasses);
+          els.tabBtnEdit.classList.remove(...inactiveClasses);
+          els.tabBtnPreview.classList.remove(...activeClasses);
+          els.tabBtnPreview.classList.add(...inactiveClasses);
+        } else {
+          els.panelEditor.classList.add('hidden');
+          els.panelEditor.classList.remove('block');
+          els.panelPreview.classList.remove('hidden');
+          els.panelPreview.classList.add('block');
+
+          els.tabBtnPreview.classList.add(...activeClasses);
+          els.tabBtnPreview.classList.remove(...inactiveClasses);
+          els.tabBtnEdit.classList.remove(...activeClasses);
+          els.tabBtnEdit.classList.add(...inactiveClasses);
+        }
+        requestAnimationFrame(updateScale);
+      }
+
+      // Bind inputs
+      els.formatRadios.forEach(function (radio) {
+        radio.addEventListener('change', function (e) {
+          if (e.target.checked) {
+            state.format = e.target.value;
+            render();
+          }
+        });
+      });
+
+      els.tabBtnEdit.addEventListener('click', function () {
+        setMobileTab('edit');
+      });
+      els.tabBtnPreview.addEventListener('click', function () {
+        setMobileTab('preview');
+      });
+
+      function bindInput(el, key) {
+        el.addEventListener('input', function (e) {
+          state[key] = e.target.value;
+          render();
+        });
+      }
+
+      bindInput(els.inpTanggal, 'tanggal');
+      bindInput(els.inpPerihal, 'perihal');
+      bindInput(els.inpKepada, 'kepada');
+      bindInput(els.inpAlamatPt, 'alamatPt');
+      bindInput(els.inpPembukaSumber, 'pembukaSumber');
+      bindInput(els.inpPembukaTanggal, 'pembukaTanggal');
+      bindInput(els.inpPembukaPosisi, 'pembukaPosisi');
+      bindInput(els.inpPembukaPerusahaan, 'pembukaPerusahaan');
+
+      bindInput(els.inpUmumNama, 'nama');
+      bindInput(els.inpNamaTtd, 'nama');
+      bindInput(els.inpUmumTtl, 'ttl');
+      bindInput(els.inpUmumPendidikan, 'pendidikan');
+      bindInput(els.inpUmumHp, 'hp');
+      bindInput(els.inpNaratifHp, 'hp');
+      bindInput(els.inpUmumEmail, 'email');
+      bindInput(els.inpNaratifEmail, 'email');
+      bindInput(els.inpUmumAlamat, 'alamat');
+      bindInput(els.inpUmumKualifikasi, 'kualifikasiUmum');
+      bindInput(els.inpNaratifKualifikasi, 'kualifikasiNaratif');
+      bindInput(els.inpLampiran, 'lampiran');
+      bindInput(els.inpPenutup, 'penutup');
+
+      els.chkShowKontakBawah.addEventListener('change', function (e) {
+        state.showKontakBawah = e.target.checked;
+        render();
+      });
+
+      els.inpTtdFile.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          if (typeof evt.target.result === 'string') {
+            state.signatureDataUrl = evt.target.result;
+            render();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      els.btnClearTtd.addEventListener('click', function () {
+        state.signatureDataUrl = null;
+        els.inpTtdFile.value = '';
+        render();
+      });
+
+      // Ekspor PDF
+      const originalBtnHtml = els.btnDownloadPdf.innerHTML;
+      els.btnDownloadPdf.addEventListener('click', async function () {
+        if (state.isExporting) return;
+        if (typeof window.html2pdf !== 'function') {
+          alert('Library PDF sedang dimuat atau tidak tersedia. Pastikan koneksi internet aktif.');
+          return;
+        }
+
+        state.isExporting = true;
+        els.btnDownloadPdf.disabled = true;
+        els.btnDownloadPdf.innerHTML =
+          '<span class="animate-pulse">Menyiapkan PDF...</span>';
+
+        try {
+          const clone = els.a4Document.cloneNode(true);
+          clone.style.boxShadow = 'none';
+          clone.style.margin = '0';
+          clone.style.height = '296.5mm';
+          clone.style.minHeight = '296.5mm';
+          clone.style.overflow = 'hidden';
+
+          const placeholders = clone.querySelectorAll(
+            '[data-ttd-placeholder], [data-preview-placeholder]'
+          );
+          placeholders.forEach(function (el) {
+            el.style.opacity = '0';
+          });
+
+          const cleanName = state.nama.trim() || 'Pelamar';
+          const formatLabel = state.format === 'umum' ? 'Umum' : 'Naratif';
+          const filename =
+            'Surat_Lamaran_' +
+            formatLabel +
+            '_' +
+            cleanName.replace(/\s+/g, '_') +
+            '.pdf';
+
+          await window
+            .html2pdf()
+            .set({
+              margin: 0,
+              filename: filename,
+              image: { type: 'jpeg', quality: 0.98 },
+              html2canvas: {
+                scale: 2,
+                useCORS: true,
+                letterRendering: true,
+                scrollY: 0,
+              },
+              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            })
+            .from(clone)
+            .save();
+        } catch (err) {
+          console.error(err);
+          alert('Terjadi kesalahan saat membuat PDF. Silakan coba lagi.');
+        } finally {
+          state.isExporting = false;
+          els.btnDownloadPdf.disabled = false;
+          els.btnDownloadPdf.innerHTML = originalBtnHtml;
+        }
+      });
+
+      window.addEventListener('resize', updateScale);
+      if (typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(function () {
+          updateScale();
+        });
+        observer.observe(els.previewWrapper);
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
